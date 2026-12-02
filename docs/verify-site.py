@@ -47,9 +47,9 @@ for rel in pages:
     for r in p.refs: assert r in p.ids, f'{rel}: missing referenced id {r}'
     for word in banned: assert word not in text, f'{rel}: banned wording "{word}"'
     for link in p.links:
-        if link.startswith(('http', 'mailto:', 'tel:')) or link.startswith('/sigma/'):
-            if link.startswith('/sigma/'):
-                target = root / urllib.parse.urlsplit(link).path.removeprefix('/sigma/')
+        if link.startswith(('http', 'mailto:', 'tel:')) or link.startswith('/sigma-hldg/'):
+            if link.startswith('/sigma-hldg/'):
+                target = root / urllib.parse.urlsplit(link).path.removeprefix('/sigma-hldg/')
                 assert target.exists() and (target.is_file() or (target / 'index.html').is_file()), f'{rel}: broken {link}'
             continue
         parts = urllib.parse.urlsplit(link)

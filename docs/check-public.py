@@ -6,7 +6,7 @@ An unavailable network is a failure, not an assumed deployment success.
 from pathlib import Path
 import json, sys, urllib.request
 root = Path(__file__).resolve().parent.parent
-base = 'https://ed100084.github.io/sigma/'
+base = 'https://atinglai.github.io/sigma-hldg/'
 files = json.loads((root / 'tools/generated.json').read_text()) + [
     'assets/site.css', 'assets/site.js', 'assets/favicon.svg', 'assets/og-image.png', 'assets/fonts/noto-tc-core.woff2'] + sorted(
     'assets/photos/' + f.name for f in (root / 'assets/photos').glob('*.webp'))

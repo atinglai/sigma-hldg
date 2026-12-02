@@ -15,7 +15,7 @@ import faq
 from photos import PHOTOS, img, figure, backdrop
 
 ROOT = Path(__file__).resolve().parent.parent
-BASE_URL = 'https://ed100084.github.io/sigma/'   # change when the official domain goes live
+BASE_URL = 'https://atinglai.github.io/sigma-hldg/'   # change when the official domain goes live
 VERSION = '20261006-45'
 GENERATED = []
 TRANSLATED = {'zh-Hant'}  # languages with full page bodies; others get localized placeholders
@@ -702,7 +702,7 @@ def placeholder(p):
 def not_found():
     p = Page('zh-Hant', 'home')
     p.out = '404.html'
-    p.root = '/sigma/'  # 404 is served at arbitrary depth; GitHub Pages project path
+    p.root = '/sigma-hldg/'  # 404 is served at arbitrary depth; GitHub Pages project path
     body = f'''<section class="page-hero photo-hero stub">{backdrop(p, 'ingots', eager=True)}<div class="wrap"><div class="page-hero-copy">
 <p class="eyebrow">404 · PAGE NOT FOUND</p><h1>找不到這個頁面</h1>
 <p class="lead">頁面可能已搬移。舊網站的網址已不再使用，請從以下入口繼續瀏覽。</p>
