@@ -8,7 +8,7 @@ import json, sys, urllib.request
 root = Path(__file__).resolve().parent.parent
 base = 'https://atinglai.github.io/sigma-hldg/'
 files = json.loads((root / 'tools/generated.json').read_text(encoding='utf-8')) + [
-    'assets/site.css', 'assets/site.js', 'assets/favicon.svg', 'assets/og-image.png', 'assets/fonts/noto-tc-core.woff2'] + sorted(
+    'assets/site.css', 'assets/site.js', 'assets/favicon.png', 'assets/logo-sigma.png', 'assets/og-image.png', 'assets/fonts/noto-tc-core.woff2'] + sorted(
     f.relative_to(root).as_posix() for f in (root / 'assets/photos').rglob('*.webp'))
 for name in files:
     url = base + name.removesuffix('index.html')

@@ -16,7 +16,7 @@ from photos import PHOTOS, OFFICIAL, OFFICIAL_URL, img, figure, hero_art, offici
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE_URL = 'https://atinglai.github.io/sigma-hldg/'   # change when the official domain goes live
-VERSION = '20261202-1'
+VERSION = '20261202-2'
 GENERATED = []
 TRANSLATED = {'zh-Hant'}  # languages with full page bodies; others get localized placeholders
 
@@ -69,7 +69,7 @@ def header(p):
     return f'''<a class="skip" href="#main">{e(ui['skip'])}</a>
 <header class="site-header" data-header>
  <div class="bar wrap">
-  <a class="logo" href="{p.url('home')}" aria-label="{e(ui['group'])} {e(ui['home'])}">{logo()}<span class="logo-text"><b>SIGMA</b><small>{e(ui['group'].replace('SIGMA ', ''))}</small></span></a>
+  <a class="logo" href="{p.url('home')}" aria-label="{e(ui['group'])} {e(ui['home'])}">{logo(p)}<span class="logo-text"><small>{e(ui['group'].replace('SIGMA ', ''))}</small></span></a>
   <nav class="primary" id="primary-nav" aria-label="{e(ui['home'])}"><ul>{nav}</ul>
    <a class="nav-contact" href="{p.url('contact')}">{e(ui['contact'])}</a></nav>
   <div class="tools">
@@ -82,11 +82,9 @@ def header(p):
 </header>'''
 
 
-def logo():
-    return ('<svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
-            '<rect width="40" height="40" rx="11" fill="#1f8048"/>'
-            '<path d="M27 11.5H14.5v8.5h11v8.5H13" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>'
-            '<path d="M30 4.5c4.5 0 6.5 2 6.5 6.5-4.5 0-6.5-2-6.5-6.5z" fill="#a8e0bd"/></svg>')
+def logo(p):
+    """Official SIGMA logo, extracted from the company's site banner by tools/logo_extract.py."""
+    return f'<img class="logo-img" src="{p.asset("assets/logo-sigma.png")}" width="323" height="64" alt="SIGMA">'
 
 
 def globe():
@@ -100,7 +98,7 @@ def footer(p):
     langs = ''.join(f'<li><a href="{p.url(lang_key(p.key), c)}" hreflang="{c}" lang="{c}">{e(m["name"])}</a></li>' for c, m in LANGS.items())
     return f'''<footer class="site-footer">
  <div class="wrap footer-grid">
-  <div class="footer-brand"><a class="logo" href="{p.url('home')}">{logo()}<span class="logo-text"><b>SIGMA</b><small>{e(ui['group'].replace('SIGMA ', ''))}</small></span></a>
+  <div class="footer-brand"><a class="logo" href="{p.url('home')}">{logo(p)}<span class="logo-text"><small>{e(ui['group'].replace('SIGMA ', ''))}</small></span></a>
    <p>{e(ui['footer_about'])}</p><p class="tagline">{e(ui['tagline'])}</p></div>
   <nav aria-label="{e(ui['footer_sitemap'])}"><h2>{e(ui['footer_sitemap'])}</h2><ul>{links}</ul></nav>
   <div><h2>{e(ui['footer_contact'])}</h2><address>新格發企業股份有限公司<br>臺灣高雄市小港區台機路 24 號<br>
@@ -136,7 +134,7 @@ def document(p, title, description, body, index=True):
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{canonical}"><meta property="og:locale" content="{meta['og']}">
 <meta property="og:image" content="{BASE_URL}assets/og-image.png">
-<link rel="icon" href="{p.asset('assets/favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="{p.asset('assets/favicon.png')}" type="image/png">
 {font_preload}<link rel="stylesheet" href="{p.asset('assets/site.css')}?v={VERSION}">
 <script src="{p.asset('assets/site.js')}?v={VERSION}" defer></script>
 </head>
@@ -539,8 +537,6 @@ def sustainability(p):
   <div class="block-gap">{gallery(p, ['stone', 'pc-brick'], 'big')}</div>
   <h3 class="h-small block-gap">PC 磚應用場景</h3>
   {gallery(p, ['paving-plaza', 'paving-walk', 'paving-park', 'paving-estate'], 'wide')}
-  <h3 class="h-small block-gap">人造石門市與展廳</h3>
-  {gallery(p, ['store', 'showroom'], 'portrait')}
  </div>
 </section>
 <section class="section">

@@ -449,35 +449,5 @@
    836,
    578
   ]
- },
- "store": {
-  "file": "showroom1.jpg",
-  "box": [
-   24,
-   30,
-   512,
-   662
-  ],
-  "title": "新格人造石門市",
-  "page": "cht/environmental/eco.aspx",
-  "size": [
-   488,
-   632
-  ]
- },
- "showroom": {
-  "file": "showroom1.jpg",
-  "box": [
-   384,
-   448,
-   876,
-   1082
-  ],
-  "title": "人造石展廳",
-  "page": "cht/environmental/eco.aspx",
-  "size": [
-   492,
-   634
-  ]
  }
 }
