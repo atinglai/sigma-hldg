@@ -1,6 +1,6 @@
 """Static integrity checks for the generated multi-page site.
 Run: python3 docs/verify-site.py [--source]
-  --source  also re-fetch the ADC table from the previous company website and compare 40 values.
+  --source  also re-fetch the ADC table from the official website (www.sigma-hldg.com) and compare 40 values.
 No dependencies.
 """
 from pathlib import Path
@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root / 'tools'))
 from site_data import ADC, EMAIL  # noqa: E402
 
-files = json.loads((root / 'tools/generated.json').read_text())
+files = json.loads((root / 'tools/generated.json').read_text(encoding='utf-8'))
 pages = [f for f in files if f.endswith('.html')]
 assert len(pages) == 34, f'Expected 32 language pages + 404 + photo credits, got {len(pages)}'
 
@@ -37,7 +37,7 @@ class Page(HTMLParser):
 banned = ['非官方', '不是官方', '原站', '依原站', 'sigmacorp.com', 'fonts.googleapis.com', 'Lorem']
 checked_links = 0
 for rel in pages:
-    text = (root / rel).read_text()
+    text = (root / rel).read_text(encoding='utf-8')
     p = Page(); p.feed(text)
     assert p.lang, f'{rel}: missing lang'
     assert p.h1 == 1, f'{rel}: expected one h1, got {p.h1}'
@@ -60,30 +60,33 @@ for rel in pages:
         if link.endswith('/') or target.is_dir(): target = target / 'index.html'
         assert target.is_file(), f'{rel}: broken link {link}'
         if parts.fragment and target.suffix == '.html':
-            tp = Page(); tp.feed(target.read_text())
+            tp = Page(); tp.feed(target.read_text(encoding='utf-8'))
             assert parts.fragment in tp.ids, f'{rel}: broken cross-page fragment {link}'
         checked_links += 1
     if ('/' in rel and not rel.startswith(('zh-hans', 'en', 'ja', 'credits'))) or rel == 'index.html':
         assert f'mailto:{EMAIL}' in text, f'{rel}: group email missing'
 
 for css in ['assets/site.css']:
-    for url in re.findall(r"url\('?([^)'\"]+)", (root / css).read_text()):
+    for url in re.findall(r"url\('?([^)'\"]+)", (root / css).read_text(encoding='utf-8')):
         assert (root / 'assets' / urllib.parse.urlsplit(url).path).is_file(), f'missing CSS asset {url}'
 
-products = (root / 'products/index.html').read_text()
+products = (root / 'products/index.html').read_text(encoding='utf-8')
 for name, values in ADC.items():
     row = re.search(r'<tr data-alloy="' + re.escape(name) + r'">(.*?)</tr>', products)
     assert row, f'missing {name}'
     cells = re.findall(r'<td>([^<]*)</td>', row.group(1))
     assert cells == values, f'{name} mismatch'
-for alloy in ['3104', '5182', '6063', '3033', 'Zamak-3', 'Zamak-5', 'ZSG-3', 'A356.2', 'YSBC3']:
+for alloy in ['3104', '5182', '6063', '3033', 'Zamak-3', 'Zamak-5', 'ZSG-3', 'YSBC3']:
     assert alloy in products, f'missing {alloy}'
+for word in ['A356', '綦江', '扁錠', '新格集團']:  # not on the official site (www.sigma-hldg.com)
+    for rel in pages:
+        assert word not in (root / rel).read_text(encoding='utf-8'), f'{rel}: unsupported wording "{word}"'
 assert '3003' not in products, '3033 must not be changed to 3003'
-assert len(re.findall(r'data-qa>', (root / 'support/index.html').read_text())) == 37, 'expected 37 Q&A items'
+assert len(re.findall(r'data-qa>', (root / 'support/index.html').read_text(encoding='utf-8'))) == 37, 'expected 37 Q&A items'
 print(f'PASS: {len(pages)} pages, {checked_links} internal links, ids/aria refs, wording, alloy data, 37 Q&A.')
 
 if '--source' in sys.argv:
-    html = urllib.request.urlopen('http://www.sigmacorp.com/cht/spec/spec.aspx', timeout=30).read().decode('utf-8', 'replace')
+    html = urllib.request.urlopen('https://www.sigma-hldg.com/cht/spec/spec.aspx', timeout=30).read().decode('utf-8', 'replace')
     rows = re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S | re.I)
     count = 0
     for r in rows:

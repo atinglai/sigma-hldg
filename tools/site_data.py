@@ -1,10 +1,10 @@
 """Structured company data shared by pages (single source of truth).
 
-Transcribed from the company's previous website (sigmacorp.com, read 2026-10-06).
-Update here, then run `python3 tools/build.py`.
+依據新格控股官網 www.sigma-hldg.com 現行內容（2026-12-02 讀取）。
+修改後執行 `py -3.14 tools/build.py`。
 """
 
-EMAIL = 'info@sigmasha.com'
+EMAIL = 'info@sigmakao.com'
 HQ_PHONE = '+886-7-801-9111'
 
 # --- Alloy compositions (mass %). "≤" = max on the source sheet. -------------
@@ -27,7 +27,7 @@ ZINC = {
 # kind: base (production) / office. region: tw / cn / global
 LOCATIONS = [
     dict(id='kaohsiung', kind='base', region='tw', city='臺灣 · 高雄', name='新格發企業股份有限公司',
-         role='集團總部 · 高雄廠 · LME 註冊品牌 SBI',
+         role='總部 · 高雄廠 · LME 註冊品牌 SBI',
          address='臺灣高雄市小港區台機路 24 號（郵遞區號 81246）', tel='+886-7-801-9111', fax='+886-7-803-2211'),
     dict(id='zhejiang', kind='base', region='cn', city='浙江 · 嘉善', name='浙江新格有色金屬有限公司',
          role='上海新格有色金屬有限公司 · 鋁合金、鋁鑄件、鋁液直供、鋅合金',
@@ -59,5 +59,5 @@ HISTORY = [
     ('2005', [('01', '上海新格遷入上海顧村工業園區。'), ('11', '上海新格獲列中國國家發改委首批循環經濟試點單位。')]),
     ('2007', [('01', '收購漳州燦坤熔鋁廠，成立漳州新格有色金屬有限公司，年產能鋁合金錠 18 萬噸。')]),
     ('2014', [('02', '「Global Metal Industrial Corp.」於日本成立，負責日本地區廢金屬與鋁錠貿易。'),
-              ('04', '浙江新格有色金屬有限公司成立，年產能 21 萬噸。')]),
+              ('04', '浙江新格有色金屬有限公司成立，年產能 18 萬噸。')]),
 ]

@@ -12,11 +12,11 @@ import re
 from i18n import LANGS, ROUTES, NAV
 from site_data import EMAIL, HQ_PHONE, ADC, ADC_ELEMENTS, ZINC, ZINC_ELEMENTS, LOCATIONS, HISTORY
 import faq
-from photos import PHOTOS, img, figure, backdrop
+from photos import PHOTOS, OFFICIAL, OFFICIAL_URL, img, figure, hero_art, official_img, official_figure, gallery, mosaic
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE_URL = 'https://atinglai.github.io/sigma-hldg/'   # change when the official domain goes live
-VERSION = '20261006-45'
+VERSION = '20261202-1'
 GENERATED = []
 TRANSLATED = {'zh-Hant'}  # languages with full page bodies; others get localized placeholders
 
@@ -75,7 +75,7 @@ def header(p):
   <div class="tools">
    <details class="lang-menu" data-lang-menu><summary aria-label="{e(ui['language'])}: {e(LANGS[p.lang]['name'])}">{globe()}<span>{e(LANGS[p.lang]['short'])}</span></summary>
     <ul>{langs}</ul></details>
-   <a class="btn btn-molten header-cta" href="{p.url('contact')}">{e(ui['cta'])}</a>
+   <a class="btn btn-primary header-cta" href="{p.url('contact')}">{e(ui['cta'])}</a>
    <button class="menu-button" type="button" aria-expanded="false" aria-controls="primary-nav" data-open="{e(ui['menu'])}" data-close="{e(ui['close'])}" aria-label="{e(ui['menu'])}"><span></span><span></span></button>
   </div>
  </div>
@@ -84,7 +84,9 @@ def header(p):
 
 def logo():
     return ('<svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">'
-            '<rect width="40" height="40" fill="currentColor"/><path d="M28 10H12v10h16v10H12" fill="none" stroke="#f16b40" stroke-width="5"/></svg>')
+            '<rect width="40" height="40" rx="11" fill="#1f8048"/>'
+            '<path d="M27 11.5H14.5v8.5h11v8.5H13" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<path d="M30 4.5c4.5 0 6.5 2 6.5 6.5-4.5 0-6.5-2-6.5-6.5z" fill="#a8e0bd"/></svg>')
 
 
 def globe():
@@ -105,7 +107,8 @@ def footer(p):
    <a href="tel:{HQ_PHONE.replace('-', '')}">{HQ_PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></address></div>
   <nav aria-label="{e(ui['language'])}"><h2>{e(ui['language'])}</h2><ul>{langs}</ul></nav>
  </div>
- <div class="wrap footer-bottom"><span>© <span data-year>2026</span> SIGMA Group. All rights reserved.</span><span>本站照片為授權圖庫之產業示意，非新格實拍 · <a href="{p.url('credits', 'zh-Hant')}">圖片來源</a></span><a href="#top">{e(ui['top'])} ↑</a></div>
+ <div class="wrap footer-legal"><p>本網站為新格控股（Sigma Enterprise）官方網站，本體系各法人實體在財務、法務及營運上均獨立運作；與對外使用類似名稱或其他網域之第三方企業無任何從屬、合資或連帶保證關係。</p></div>
+ <div class="wrap footer-bottom"><span>© <span data-year>2026</span> 新格控股 SIGMA Enterprise. All rights reserved.</span><span>廠區與產品照片由新格提供；標示「產業示意」者為授權圖庫照片 · <a href="{p.url('credits', 'zh-Hant')}">圖片來源</a></span><a href="#top">{e(ui['top'])} ↑</a></div>
 </footer>'''
 
 
@@ -128,7 +131,7 @@ def document(p, title, description, body, index=True):
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(description)}">{robots}
 <link rel="canonical" href="{canonical}">{alternates}
-<meta name="theme-color" content="#fafbf9">
+<meta name="theme-color" content="#f5fbf6">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{e(meta['ui']['group'])}">
 <meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{canonical}"><meta property="og:locale" content="{meta['og']}">
@@ -148,13 +151,14 @@ def document(p, title, description, body, index=True):
 '''
 
 
-def page_hero(p, eyebrow, title, lead, photo, crumbs=True):
+def page_hero(p, eyebrow, title, lead, art='', crumbs=True):
+    """art: photo key (stock or official), ready-made HTML (starting with '<'), or '' for none."""
     ui = LANGS[p.lang]['ui']
     crumb = (f'<nav class="crumbs" aria-label="{e(ui["breadcrumb"])}"><ol><li><a href="{p.url("home")}">{e(ui["home"])}</a></li>'
              f'<li><span aria-current="page">{e(ui[p.key])}</span></li></ol></nav>') if crumbs else ''
-    return f'''<section class="page-hero photo-hero">
- {backdrop(p, photo, eager=True)}
- <div class="wrap"><div class="page-hero-copy">{crumb}<p class="eyebrow">{eyebrow}</p><h1>{title}</h1><p class="lead">{lead}</p></div></div>
+    art_html = art if art.startswith('<') else (hero_art(p, art, 'small' if art in OFFICIAL else '') if art else '')
+    return f'''<section class="page-hero">
+ <div class="wrap"><div class="page-hero-copy">{crumb}<p class="eyebrow">{eyebrow}</p><h1>{title}</h1><p class="lead">{lead}</p></div>{art_html}</div>
 </section>'''
 
 
@@ -174,7 +178,7 @@ def table(spec, cls='data-table'):
 def cta_band(p, title, text, button):
     return f'''<section class="cta-band"><div class="wrap cta-grid">
  <div><h2>{title}</h2><p>{text}</p></div>
- <a class="btn btn-molten btn-lg" href="{p.url('contact')}">{button}<span aria-hidden="true">→</span></a>
+ <a class="btn btn-primary btn-lg" href="{p.url('contact')}">{button}<span aria-hidden="true">→</span></a>
 </div></section>'''
 
 
@@ -182,9 +186,9 @@ def cta_band(p, title, text, button):
 
 def home(p):
     products = [
-        ('products', '#casting-alloys', 'ingots', '01', '鑄造鋁合金', 'ADC 3 · 6 · 10 · 12 · 14 · A356.2', '以鋁合金錠供應壓鑄與澆鑄產業，可生產日、美、歐及中國國家標準牌號，或依客戶要求訂製。'),
-        ('products', '#molten', 'melt', '02', '鋁液直供', '200 公里供應圈', '以保溫鋁湯包將熔融鋁液直送壓鑄現場，省去客戶重熔，縮短流程並降低能耗。'),
-        ('products', '#wrought', 'coils', '03', '變形鋁合金與扁錠', '3104 · 5182 · 6063 · 3033', '易開罐料保級還原再利用，扁錠供應高端鋁板帶材：罐身、罐蓋、拉環與汽車板。'),
+        ('products', '#casting-alloys', 'ingots', '01', '鑄造鋁合金', 'ADC 3 · 6 · 10 · 12 · 14', '以鋁合金錠供應壓鑄與澆鑄產業，可生產日標、美標、歐標及中國國標牌號，或依客戶要求訂製。'),
+        ('products', '#molten', 'melt', '02', '鋁液直供', '200 公里供應圈', '鋁水直供技術賦能 60% 產能，高溫鋁液就近送達壓鑄現場，客戶免重熔、省能源。'),
+        ('products', '#wrought', 'coils', '03', '變形鋁合金', '3104 · 5182 · 6063 · 3033', '以復化錠與鋁液供應變形鋁合金，讓回收鋁再次進入板材、型材等加工產業。'),
         ('products', '#zinc', 'diecast', '04', '鋅合金錠', 'Zamak-3 · Zamak-5 · ZSG-3', '以純鋅錠為原料，依國際標準或客戶需求生產壓鑄用鋅合金錠。'),
     ]
     cards = ''.join(f'''<li><a class="product-tile" href="{p.url(k, anchor=a)}">
@@ -192,36 +196,36 @@ def home(p):
  <span class="tile-index">{i}</span>
  <h3>{t}</h3><p class="tile-spec">{s}</p><p>{d}</p><span class="tile-more">了解規格 <span aria-hidden="true">→</span></span></a></li>'''
                     for k, a, ph, i, t, s, d in products)
-    steps = [('回收', '全球採購網路，依 ISRI 規格購入 Tense、Taint/Tabor、Zorba 等廢鋁。'),
-             ('預處理', '破碎、重介質浮選、磁選與脫漆，從源頭提高原料純淨度。'),
+    steps = [('回收', '全球採購網路，依 ISRI 規格購入 Tense、Taint/Tabor、Tally、Twitch 等廢鋁。'),
+             ('預處理', '重介質浮選與破碎設備分選混合金屬與細鋁，從源頭提高原料純淨度。'),
              ('熔煉精煉', '永磁攪拌與熱交換節能技術，每一爐檢驗成分與金相。'),
              ('交付', '以合金錠或高溫鋁液交付，回到汽車、家電與工業製造。')]
     step_html = ''.join(f'<li><span class="step-no">0{n + 1}</span><h3>{t}</h3><p>{d}</p></li>' for n, (t, d) in enumerate(steps))
-    return document(p, 'SIGMA 新格集團｜再生鋁合金・鋁液直供・鋅合金',
-                    '新格集團 1978 年創立，深耕再生鋁合金、鋁液直供、鋅合金製造與廢金屬貿易，在臺灣高雄與浙江嘉善設有兩大生產基地，年產能逾 120 萬噸。',
-                    f'''<section class="home-hero photo-hero">
- {backdrop(p, 'melt', eager=True)}
+    return document(p, 'SIGMA 新格控股｜再生鋁合金・鋁液直供・鋅合金',
+                    '新格控股 1978 年創立於臺灣，深耕再生鋁合金、鋅合金製造與廢金屬貿易，在高雄、浙江設有生產基地，年產能 25 萬噸，鋁水直供占 60% 產能。',
+                    f'''<section class="home-hero">
  <div class="wrap hero-grid">
   <div class="hero-copy">
    <p class="eyebrow"><span>SINCE 1978</span>再生鋁合金 · 鋁液直供 · 鋅合金</p>
-   <h1>熔鑄，<br>更好的<em>明天</em>。</h1>
-   <p class="lead">世上本沒有垃圾，只有放錯了位置的資源。新格將回收金屬熔鑄為高品質合金，供應汽車、家電與工業製造。</p>
-   <div class="actions"><a class="btn btn-molten btn-lg" href="{p.url('products')}">產品與規格 <span aria-hidden="true">→</span></a>
-    <a class="btn btn-ghost btn-lg" href="{p.url('contact')}">詢價與合作</a></div>
+   <h1>讓資源循環，<br>熔鑄<em>綠色明天</em>。</h1>
+   <p class="lead">世上本沒有垃圾，只有放錯了位置的資源。新格控股將回收金屬熔鑄為高品質合金，以低碳鋁供應汽車、家電與工業製造。</p>
+   <div class="actions"><a class="btn btn-primary btn-lg" href="{p.url('products')}">產品與規格 <span aria-hidden="true">→</span></a>
+    <a class="btn btn-ghost btn-lg" href="{p.url('sustainability')}">永續循環</a></div>
+   <p class="hero-caption"><span aria-hidden="true"><small>13</small>Al</span>鋁可多次循環利用，<br>再生能耗不到原鋁的 5%</p>
   </div>
-  <p class="hero-caption"><span aria-hidden="true"><small>13</small>Al</span>鋁可無限次循環，<br>再生能耗不到原鋁的 5%</p>
+  {mosaic(p, ['paving-plaza', 'campus-road', 'campus-river'])}
  </div>
  <div class="wrap"><dl class="stat-strip">
   <div><dt>創立</dt><dd><b>1978</b></dd></div>
-  <div><dt>生產基地</dt><dd><b>2</b><small>座</small></dd></div>
-  <div><dt>集團年產能</dt><dd><b>120</b><small>萬噸+</small></dd></div>
-  <div><dt>合金產品規格</dt><dd><b>100</b><small>種+</small></dd></div>
+  <div><dt>年產能</dt><dd><b>25</b><small>萬噸</small></dd></div>
+  <div><dt>鋁水直供占產能</dt><dd><b>60</b><small>%</small></dd></div>
+  <div><dt>專利技術</dt><dd><b>150</b><small>項+</small></dd></div>
  </dl></div>
 </section>
 
 <section class="section">
  <div class="wrap">
-  {section_head('01', '產品與服務', '為製造現場，<br>供應對的材料。', '從鋁合金錠到高溫鋁液，新格以穩定的成分控制與就近供應，成為壓鑄、澆鑄與軋製產業的材料夥伴。')}
+  {section_head('01', '產品與服務', '為製造現場，<br>供應對的材料。', '從鋁合金錠到高溫鋁液，新格以穩定的成分控制與就近供應，100 多種規格產品覆蓋壓鑄、澆鑄全領域。')}
   <ul class="product-tiles">{cards}</ul>
  </div>
 </section>
@@ -230,43 +234,55 @@ def home(p):
  <div class="wrap split">
   <div>
    {section_head('02', '循環製造', '資源沒有終點，<br>只有下一次開始。')}
-   <p class="body-lg">鋁具有優越的再生性能，可多次循環而不影響使用性能。再生鋁製程短、排放少，能耗不到原鋁生產的 5%。新格把城市中的廢舊金屬，重新熔鑄為工業所需的高品質材料。</p>
+   <p class="body-lg">鋁具有優越的再生性能，可多次循環而不影響使用性能。再生鋁製程短、有害氣體與粉塵排放少，能耗不到原鋁生產的 5%。新格把城市中的廢舊金屬，重新熔鑄為工業所需的高品質材料。</p>
    <a class="text-link" href="{p.url('technology')}">看完整製程與品質管理 <span aria-hidden="true">→</span></a>
   </div>
-  <div class="cycle-figure">{figure(p, 'recycling')}</div>
+  <div>{figure(p, 'recycling')}</div>
  </div>
  <div class="wrap"><ol class="process-steps">{step_html}</ol></div>
 </section>
 
+<section class="section green">
+ <div class="wrap">
+  <div class="split align-start">
+   {section_head('03', '花園式工廠', '看不見髒亂，<br>只有綠意與清水。')}
+   <div class="prose"><p>新格的廠區規劃體現長遠發展的眼光：環境整潔、大氣清新、全廠區綠化，再生原料不曝露在戶外，完全改變再生資源工廠的既有印象。</p>
+    <p>13 套強力吸塵設備確保煙塵達標排放，搭配鋁灰處理與洗料循環水處理設備，讓廠區處處可見碧波清水。</p>
+    <a class="text-link" href="{p.url('about', anchor='#campus')}">走進新格廠區 <span aria-hidden="true">→</span></a></div>
+  </div>
+  {gallery(p, ['campus-office', 'campus-garden', 'campus-river', 'campus-road', 'dust', 'water'])}
+ </div>
+</section>
+
 <section class="section">
  <div class="wrap">
-  <div class="quality-intro">{section_head('03', '品質與信譽', '國際市場<br>認可的品質。')}{figure(p, 'measure')}</div>
+  <div class="quality-intro">{section_head('04', '品質與信譽', '國際市場<br>認可的品質。')}{figure(p, 'measure')}</div>
   <div class="trust-grid">
-   <article class="trust-card"><h3>LME 註冊品牌</h3><p class="brands"><b>SBI</b><b>SIGMA</b><b>ZSM</b></p><p>高雄、上海、漳州三大品牌於倫敦金屬交易所註冊；1996 年成為中國第一家在 LME 註冊的再生鋁廠。</p></article>
-   <article class="trust-card"><h3>國際體系認證</h3><ul class="tag-list"><li>IATF 16949</li><li>ISO 9001</li><li>ISO 14001</li><li>ISO 45001</li><li>ISO 50001</li><li>ISO 14021</li></ul><p>中國首批循環經濟試點單位，並獲綠色工廠、高新技術企業等榮譽。</p></article>
+   <article class="trust-card"><h3>LME 註冊品牌</h3><p class="brands"><b>SBI</b><b>SIGMA</b><b>ZSM</b></p><p>高雄 SBI、上海 SIGMA、漳州 ZSM 三大品牌獲倫敦金屬交易所權威認證；1996 年成為中國第一家在 LME 註冊的再生鋁廠。</p></article>
+   <article class="trust-card"><h3>國際體系認證</h3><ul class="tag-list"><li>IATF 16949</li><li>ISO 9001</li><li>ISO 14001</li><li>ISO 45001</li><li>ISO 50001</li><li>ISO 14021</li></ul><p>中國首批循環經濟示範企業，並獲評綠色工廠、高新技術企業、專精特新企業與健康企業。</p></article>
    <article class="trust-card"><h3>每一爐都檢驗</h3><p>除化學成分外，同步檢驗金相、含渣量、含氣量與拉力；品管團隊並提供免費售後技術諮詢。</p><a class="text-link" href="{p.url('support')}">鑄造技術支援 <span aria-hidden="true">→</span></a></article>
   </div>
  </div>
 </section>
 
-<section class="section photo-band network">
- {backdrop(p, 'hall')}
+<section class="section green">
  <div class="wrap split">
   <div>
-   {section_head('04', '全球據點', '兩大生產基地，<br>就近供應。')}
-   <p class="body-lg">總部位於臺灣高雄，在浙江嘉善設立規模化熔煉廠，並於美國、日本設有貿易據點，建構橫跨三大洲的採購與供應網路。</p>
+   {section_head('05', '全球據點', '兩大生產基地，<br>就近供應。')}
+   <p class="body-lg">總部位於臺灣高雄，生產基地設於高雄與浙江；美國紐約、日本貿易據點輻射全球，並有東莞、漳州等辦事處，構建橫跨三大洲的採購與供應網路。</p>
    <ul class="place-list">{''.join(f'<li>{e(l["city"])}</li>' for l in LOCATIONS if l['kind'] == 'base')}</ul>
    <a class="btn btn-ghost" href="{p.url('locations')}">查看據點與聯絡方式 <span aria-hidden="true">→</span></a>
   </div>
-  <div class="network-numbers"><p>LOCAL SUPPLY · GLOBAL REACH</p><strong>2</strong><p>生產基地 · 跨區協作</p><a class="text-link" href="{p.url('locations')}">臺灣・中國大陸・美國・日本 →</a></div>
+  <div class="network-numbers"><p>LOCAL SUPPLY · GLOBAL REACH</p><strong>2</strong><p>生產基地 · 跨區協作</p><a class="text-link" href="{p.url('locations')}">臺灣・中國大陸・美國・日本 <span aria-hidden="true">→</span></a></div>
  </div>
 </section>
 
 <section class="section">
  <div class="wrap split">
-  <div>{section_head('05', '永續循環', '連鋁灰，<br>都能再利用。')}{figure(p, 'plant')}</div>
-  <div><p class="body-lg">2017 年成立環保科技事業部，以自主研發的無害化工藝處理鋁灰，除氟效率大於 99.99%，並轉化為無機人造石、PC 磚與耐火澆注料，朝製程「零排放」邁進。</p>
+  <div>{section_head('06', '永續循環', '連鋁灰，<br>都能再利用。')}
+   <p class="body-lg">鋁灰綜合利用研究起步於十多年前；2018 年起自主研發無害化、資源化技術，除氟效率大於 99.99%，將鋁灰轉化為無機人造石、PC 磚與耐火澆注料，持續向工藝閉環「零排放」邁進。</p>
    <a class="text-link" href="{p.url('sustainability')}">了解永續循環 <span aria-hidden="true">→</span></a></div>
+  <div>{gallery(p, ['paving-walk', 'paving-park', 'stone'], 'wide')}</div>
  </div>
 </section>
 {cta_band(p, '需要報價或規格確認？', '告訴我們合金牌號、供應形式與月需求量，業務團隊將與您聯繫。', '聯絡業務團隊')}''')
@@ -276,23 +292,21 @@ def about(p):
     timeline = ''.join(
         f'<li><h3>{y}</h3><ul>' + ''.join(f'<li><span>{e(m)}</span>{e(t)}</li>' for m, t in events) + '</ul></li>'
         for y, events in HISTORY)
-    plants = [('高雄', '6,000'), ('浙江', '10,000')]
-    plant_rows = ''.join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in plants)
-    return document(p, '關於新格', '新格集團 1978 年創立，主要經營再生鋁合金錠、鋁液直供、鋁合金壓鑄件、鋅合金錠與廢金屬貿易。認識新格的理念、規模、品牌與沿革。', f'''
-{page_hero(p, 'ABOUT SIGMA', '全球再生鋁<br>產業的長期實踐者', '自 1978 年起，新格持續投入資源回收、環境改善與循環利用，以 RECYCLING FOR A BETTER TOMORROW 為經營理念。', 'plant')}
+    return document(p, '關於新格', '新格控股 1978 年創立於臺灣，深耕再生鋁合金、鋅合金製造與廢金屬貿易四十餘載。認識新格的理念、規模、品牌、廠區環境與沿革。', f'''
+{page_hero(p, 'ABOUT SIGMA', '全球再生鋁<br>產業革新者', '新格控股 1978 年創立於臺灣，歷經 48 年發展，構建橫跨三大洲的產業版圖，以 RECYCLING FOR A BETTER TOMORROW 為經營理念。', mosaic(p, ['campus-office', 'campus-river', 'campus-road', 'lobby'], 'four'))}
 <section class="section">
  <div class="wrap split">
-  <div>{section_head('01', '集團簡介', '把城市礦山，<br>熔鑄為工業材料。')}</div>
+  <div>{section_head('01', '公司簡介', '把城市礦山，<br>熔鑄為工業材料。')}</div>
   <div class="prose">
-   <p>新格集團創立於 1978 年，主要致力於再生鋁合金、鋅合金的生產及廢金屬貿易。以報廢汽車等廢舊金屬為原料，生產 100 多種規格的鋁合金產品，廣泛供應汽車與機車零部件、家用電器、工業裝備及其他製造業。</p>
-   <p>新格發企業股份有限公司於 1981 年在臺灣高雄成立，為集團金屬貿易總部。集團在高雄、浙江設有兩大生產基地，並在東莞、漳州設有業務據點，在美國與日本設有貿易辦事處。</p>
-   <p>新格是全球鋁回收利用體系的重要一環。進口原料依美國 ISRI 標準採購，主要來自北美與歐洲；國內原料則包括回收市場廢鋁、金屬矽、電解鋁錠、純銅與工廠下腳料。</p>
+   <p>新格控股深耕再生鋁合金、鋅合金製造及廢金屬貿易四十餘載。以報廢汽車等廢舊金屬為原料，憑藉國際領先的熔煉工藝，生產 100 餘種規格鋁合金產品，廣泛應用於汽車、摩托車零部件、家用電器及工業裝備製造。</p>
+   <p>新格發企業股份有限公司於 1981 年在臺灣高雄成立，為新格的金屬貿易總部。生產基地設於高雄與浙江；美國紐約、日本貿易據點輻射全球，並有東莞、漳州等辦事處。</p>
+   <p>年產值超過人民幣 20 億元，300 多人的專業團隊深度服務全球汽車、新能源與高端製造產業，為多家知名企業提供低碳鋁解決方案。</p>
   </div>
  </div>
  <div class="wrap"><dl class="stat-grid">
-  <div><dt>集團年產能</dt><dd><b>120</b><small>萬噸+</small></dd></div>
-  <div><dt>年產值（人民幣）</dt><dd><b>80</b><small>億+</small></dd></div>
-  <div><dt>員工</dt><dd><b>1,300</b><small>名+</small></dd></div>
+  <div><dt>年產能</dt><dd><b>25</b><small>萬噸</small></dd></div>
+  <div><dt>年產值（人民幣）</dt><dd><b>20</b><small>億+</small></dd></div>
+  <div><dt>專業團隊</dt><dd><b>300</b><small>人+</small></dd></div>
   <div><dt>專利技術</dt><dd><b>150</b><small>項+</small></dd></div>
  </dl></div>
 </section>
@@ -303,7 +317,7 @@ def about(p):
    <blockquote class="quote"><p>世上本沒有垃圾，<br>只有放錯了位置的資源。</p></blockquote></div>
   <div class="prose">
    <p>鋁具有優越的再生性能，可以多次循環利用而不影響使用性能。鋁的再生能耗不到原鋁生產的 5%，工藝流程短，有害氣體與粉塵排放少。無論從資源、環境、市場或社會與經濟效益來看，鋁的再生利用都是利在當代、功在千秋的事業。</p>
-   <p>2005 年，新格在上海寶山投資 3,800 萬美元，依工業生態學觀念興建 30 萬噸級鑄造鋁合金、鋅合金工廠，並獲列為中國首批循環經濟試點單位。</p>
+   <p>2005 年，新格在上海寶山投資 3,800 萬美元，依工業生態學觀念興建 30 萬噸級鑄造鋁合金、鋅合金工廠，打造園林式再生金屬工廠，並獲列為中國首批循環經濟試點單位。</p>
    <p>無論時代如何變遷，新格將恪守誠信、節約、環保、永續經營的發展理念，開拓進取、勇於創新、以人為本，實現回饋社會、造福人類、保護地球的願望。</p>
   </div>
  </div>
@@ -313,9 +327,14 @@ def about(p):
  <div class="wrap">
   {section_head('03', '規模與品牌', '穩定供應的<br>產能基礎。')}
   <div class="split align-start">
-   <div class="table-scroll" tabindex="0" role="region" aria-label="主要熔煉廠月產能"><table class="data-table compact"><caption>主要熔煉廠月產能（噸）</caption><thead><tr><th scope="col">廠區</th><th scope="col">月產能</th></tr></thead><tbody>{plant_rows}</tbody></table></div>
+   <dl class="facts-card">
+    <div><dt>年產能</dt><dd>25 萬噸，打造再生鋁「智」造體系</dd></div>
+    <div><dt>鋁水直供</dt><dd>賦能 60% 產能</dd></div>
+    <div><dt>產品規格</dt><dd>100+ 鋁合金產品，覆蓋壓鑄、澆鑄全領域</dd></div>
+    <div><dt>供應半徑</dt><dd>200 公里鋁水黃金供應圈，客戶集群分鐘級回應</dd></div>
+   </dl>
    <div class="stack">
-    <article class="trust-card"><h3>LME 註冊品牌</h3><p class="brands"><b>SBI</b><b>SIGMA</b><b>ZSM</b></p><p>高雄 SBI、上海 SIGMA、漳州 ZSM 三大品牌於倫敦金屬交易所註冊，為中國第一家獲准進入 LME 市場交割的二次鋁合金廠商。</p></article>
+    <article class="trust-card"><h3>LME 註冊品牌</h3><p class="brands"><b>SBI</b><b>SIGMA</b><b>ZSM</b></p><p>高雄 SBI、上海 SIGMA、漳州 ZSM 三大品牌獲倫敦金屬交易所權威認證，為中國第一家獲准進入 LME 市場交割的二次鋁合金廠商。</p></article>
     <article class="trust-card"><h3>認證與榮譽</h3><ul class="tag-list"><li>IATF 16949</li><li>ISO 9001</li><li>ISO 14001</li><li>ISO 45001</li><li>ISO 50001</li><li>ISO 14021</li></ul>
      <p>中國首批循環經濟示範企業、工信部《廢銅鋁加工利用行業規範條件》首批達標企業；獲評綠色工廠、高新技術企業、專精特新企業與健康企業。</p></article>
    </div>
@@ -323,10 +342,22 @@ def about(p):
  </div>
 </section>
 
+<section class="section green" id="campus">
+ <div class="wrap">
+  <div class="split align-start">
+   {section_head('04', '廠區環境', '工廠，<br>也是一座花園。')}
+   <div class="prose"><p>新格的工廠環境整潔、全廠區綠化，辦公大樓配有高速光纖網路與可容納 200 人的國際會議廳。員工生活一切以人性化為基礎：公司提供宿舍，並在廠區內設置生活中心與娛樂中心。</p>
+    <p>廠區設有足球場、籃球場、戶外烤肉區與湖邊咖啡亭，沿著三公里長的護廠河還有划船釣魚區，讓員工在安全、美麗、舒適的環境中工作與生活。</p></div>
+  </div>
+  {gallery(p, ['campus-office', 'campus-garden', 'campus-river', 'campus-road', 'lobby'])}
+ </div>
+</section>
+
 <section class="section">
  <div class="wrap">
-  {section_head('04', '發展沿革', '四十多年，<br>一路熔鑄向前。')}
+  {section_head('05', '發展沿革', '四十多年，<br>一路熔鑄向前。')}
   <ol class="timeline">{timeline}</ol>
+  <p class="legal">本網站為新格控股（Sigma Enterprise）官方網站。本體系各法人實體在財務、法務及營運管理上均獨立運作，與對外使用類似名稱或網域之第三方企業無任何法人從屬、合資或連帶保證關係。</p>
  </div>
 </section>
 {cta_band(p, '與新格建立長期合作', '無論是合金採購、鋁液直供或原料供應，歡迎與我們聯繫。', '聯絡我們')}''')
@@ -341,17 +372,15 @@ def composition_table(caption, elements, data, table_id):
 
 
 def products(p):
-    finder = [('壓鑄汽機車、家電零件', '#casting-alloys', 'ADC 12 / ADC 10'), ('輪轂、精密與重力鑄造', '#a356', 'A356.2'),
-              ('易開罐、鋁板帶材', '#wrought', '3104 / 5182'), ('縮短流程、免重熔', '#molten', '鋁液直供'),
-              ('五金、拉鍊、鋅壓鑄', '#zinc', 'Zamak / ZSG'), ('閥門、燃氣具', '#copper', 'YSBC3')]
+    finder = [('壓鑄汽機車、家電零件', '#casting-alloys', 'ADC 12 / ADC 10'), ('變形鋁合金', '#wrought', '3104 / 5182'),
+              ('縮短流程、免重熔', '#molten', '鋁液直供'), ('鋅合金壓鑄', '#zinc', 'Zamak / ZSG'), ('閥門、燃氣具', '#copper', 'YSBC3')]
     finder_html = ''.join(f'<li><a href="{a}"><span>{e(n)}</span><b>{e(r)}</b><i aria-hidden="true">↓</i></a></li>' for n, a, r in finder)
-    toc = [('#casting-alloys', '鑄造鋁合金'), ('#a356', 'A356.2'), ('#wrought', '變形鋁合金'), ('#molten', '鋁液直供'),
+    toc = [('#casting-alloys', '鑄造鋁合金'), ('#wrought', '變形鋁合金'), ('#molten', '鋁液直供'),
            ('#zinc', '鋅合金'), ('#copper', '銅合金'), ('#sourcing', '原料採購')]
     toc_html = ''.join(f'<li><a href="{a}">{t}</a></li>' for a, t in toc)
     options = ''.join(f'<option value="{e(k)}">{e(k)}</option>' for k in ADC)
-    scrap = ['生雜鋁料', '打包軟鋁料', '混合鋁切片', '浮水鋁切片', '厚鋁板', '鋁質印刷版廢料', '散熱水箱廢料', '鋁線', '壓包易拉罐', '鋸屑']
-    return document(p, '產品中心', '新格產品：ADC 系列鑄造鋁合金、A356.2、3104/5182 扁錠與變形鋁合金、鋁液直供、Zamak 鋅合金與 YSBC3 銅合金，附化學成分規格表。', f'''
-{page_hero(p, 'PRODUCTS', '產品中心', '以鋁合金錠和鋁液，為壓鑄、澆鑄與軋製產業提供 100 多種規格產品；可生產日標、美標、歐標及中國國標牌號，或依客戶要求訂製成分。', 'ingots')}
+    return document(p, '產品中心', '新格產品：ADC 系列鑄造鋁合金、3104/5182/6063/3033 變形鋁合金、鋁液直供、Zamak 鋅合金與 YSBC3 銅合金，附化學成分規格表與原料採購項目。', f'''
+{page_hero(p, 'PRODUCTS', '產品中心', '以鋁合金錠和鋁液，為壓鑄、澆鑄產業提供 100 多種規格產品；可生產日標、美標、歐標及中國國標牌號，或依客戶要求訂製成分。', 'ingots')}
 <section class="section finder-section">
  <div class="wrap">
   <h2 class="h-small">依應用快速找材料</h2>
@@ -376,55 +405,46 @@ def products(p):
  <p class="note">表列為主要元素上限或範圍，其餘為鋁（Al）。實際規格、公差與檢驗項目以雙方確認之技術協議為準。</p>
 </section>
 
-<section class="product-block" id="a356" aria-labelledby="h-a356">
- <div class="product-head"><div><p class="eyebrow"><span>02</span>PRECISION CASTING</p><h2 id="h-a356">A356.2 合金</h2>
-  <p class="body-lg">由重慶綦江基地專業化生產，兼具輕量化、高強度、易鑄造與耐腐蝕等優勢，為汽車、航空、機械與電子領域提供主流關鍵材料。</p></div></div>
- <dl class="facts"><div><dt>生產基地</dt><dd>重慶綦江</dd></div><div><dt>特性</dt><dd>輕量、高強度、易鑄造、耐腐蝕</dd></div><div><dt>應用</dt><dd>汽車輪轂與結構件、航空、機械、電子</dd></div></dl>
-</section>
-
 <section class="product-block" id="wrought" aria-labelledby="h-wrought">
- <div class="product-head"><div><p class="eyebrow"><span>03</span>WROUGHT ALLOYS &amp; SLABS</p><h2 id="h-wrought">變形鋁合金與高端扁錠</h2>
-  <p class="body-lg">以重熔錠與鋁液供應變形鋁合金。2025 年 11 月重慶新格扁錠項目投產，生產高端鋁板帶材的核心原料。</p></div>
+ <div class="product-head"><div><p class="eyebrow"><span>02</span>WROUGHT ALLOYS</p><h2 id="h-wrought">變形鋁合金</h2>
+  <p class="body-lg">以復化錠與鋁液供應變形鋁合金，讓回收鋁再次進入板材、型材等加工產業，延續鋁的循環價值。</p></div>
   <div class="product-art">{figure(p, 'coils', sizes='(max-width: 640px) 92vw, 340px')}</div></div>
  <ul class="spec-cards">
-  <li><b>3104</b><p>易開罐系列。重慶、鞏義、濱州、日照基地專業生產，保級還原，成分、性能與純淨度全面達到食品級標準，實現高價值閉環循環。用於啤酒、飲料罐罐身。</p></li>
-  <li><b>5182</b><p>罐蓋、拉環與汽車板用合金扁錠。</p></li>
-  <li><b>6063</b><p>變形鋁合金重熔錠與鋁液。</p></li>
-  <li><b>3033</b><p>變形鋁合金重熔錠與鋁液。</p></li>
+  <li><b>3104</b><p>復化錠、鋁液供應。</p></li>
+  <li><b>5182</b><p>復化錠、鋁液供應。</p></li>
+  <li><b>6063</b><p>復化錠、鋁液供應。</p></li>
+  <li><b>3033</b><p>復化錠、鋁液供應。</p></li>
  </ul>
+ <p class="note">牌號成分與交貨形式請與業務團隊確認。</p>
 </section>
 
 <section class="product-block" id="molten" aria-labelledby="h-molten">
- <div class="product-head"><div><p class="eyebrow"><span>04</span>MOLTEN ALUMINUM</p><h2 id="h-molten">鋁液直供</h2>
-  <p class="body-lg">新格首創「鋁液直供－壓鑄成型」短流程體系：熔煉完成的鋁液以保溫鋁湯包直接配送至客戶壓鑄現場，客戶無需再將合金錠重新熔化，節省能源、時間與熔損。</p></div>
+ <div class="product-head"><div><p class="eyebrow"><span>03</span>MOLTEN ALUMINUM</p><h2 id="h-molten">鋁液直供</h2>
+  <p class="body-lg">熔煉完成的高溫鋁液直接配送至客戶壓鑄現場，客戶無需再將合金錠重新熔化，節省能源、時間與熔損。新格的鋁水直供技術賦能 60% 產能，200 公里鋁水黃金供應圈讓客戶集群獲得「分鐘級回應」。</p></div>
   <div class="product-art">{figure(p, 'melt', sizes='(max-width: 640px) 92vw, 340px')}</div></div>
- <ol class="flow"><li>熔煉精煉</li><li>調質爐</li><li>保溫爐</li><li>鋁湯包</li><li>配送至壓鑄現場</li></ol>
- <dl class="facts"><div><dt>供應半徑</dt><dd>約 200 公里鋁液供應圈</dd></div><div><dt>占產能比重</dt><dd>約 60% 產能以鋁液直供</dd></div><div><dt>合作案例</dt><dd>現代集團日照威亞發動機廠、一汽集團長春總廠等配套工廠</dd></div></dl>
+ <dl class="facts"><div><dt>供應半徑</dt><dd>約 200 公里鋁水供應圈</dd></div><div><dt>占產能比重</dt><dd>約 60% 產能以鋁水直供</dd></div><div><dt>效益</dt><dd>免重熔、省能源、減少熔損與碳排</dd></div></dl>
  <p class="note">鋁液直供需依廠區距離、合金牌號、月用量與交付節拍個別評估，歡迎與業務團隊討論。</p>
 </section>
 
 <section class="product-block" id="zinc" aria-labelledby="h-zinc">
- <div class="product-head"><div><p class="eyebrow"><span>05</span>ZINC ALLOYS</p><h2 id="h-zinc">鋅合金錠</h2>
+ <div class="product-head"><div><p class="eyebrow"><span>04</span>ZINC ALLOYS</p><h2 id="h-zinc">鋅合金錠</h2>
   <p class="body-lg">以純鋅錠為原料，於 5 噸鋅熔解爐生產線生產，在嚴格品質檢測下製成符合國際標準的鋅合金錠，並可依客戶特殊需求訂製。</p></div></div>
  {composition_table('常用鋅合金錠化學成分（%）', ZINC_ELEMENTS, ZINC, 'zinc-table')}
  <p class="note">表列為主要元素上限或範圍，其餘為鋅（Zn）。</p>
 </section>
 
 <section class="product-block" id="copper" aria-labelledby="h-copper">
- <div class="product-head"><div><p class="eyebrow"><span>06</span>COPPER ALLOYS</p><h2 id="h-copper">銅合金</h2>
+ <div class="product-head"><div><p class="eyebrow"><span>05</span>COPPER ALLOYS</p><h2 id="h-copper">銅合金</h2>
   <p class="body-lg">生產銅合金 YSBC3，適用於各類閥門及燃氣具。</p></div></div>
  <dl class="facts"><div><dt>牌號</dt><dd>YSBC3</dd></div><div><dt>含銅量</dt><dd>58–60% 及 60–62% 兩種</dd></div><div><dt>應用</dt><dd>閥門、燃氣具</dd></div></dl>
 </section>
 
 <section class="product-block" id="sourcing" aria-labelledby="h-sourcing">
- <div class="product-head"><div><p class="eyebrow"><span>07</span>SCRAP SOURCING</p><h2 id="h-sourcing">原料採購</h2>
-  <p class="body-lg">新格是臺灣第一家同時成為美國 ISRI 與歐洲 BIR 會員的廢金屬貿易商，每年自世界各地採購超過 30 萬噸各式廢料，除供應自有熔煉廠，也經營廢料貿易。歡迎全球廢料供應商與我們聯繫。</p></div>
-  <div class="product-art">{figure(p, 'recycling', sizes='(max-width: 640px) 92vw, 340px')}</div></div>
- <div class="sourcing-grid">
-  <div><h3>鋁廢料</h3><ul class="tag-list">{''.join(f'<li>{s}</li>' for s in scrap)}</ul></div>
-  <div><h3>銅廢料與重金屬</h3><ul class="tag-list"><li>黃銅廢料</li><li>1 號紫銅</li><li>2 號紫銅</li><li>黃銅雜錠</li><li>重金屬混合切片</li></ul></div>
-  <div><h3>純金屬</h3><ul class="tag-list"><li>純鋁錠／次級純鋁錠</li><li>純鋅錠</li></ul></div>
- </div>
+ <div class="product-head"><div><p class="eyebrow"><span>06</span>SCRAP SOURCING</p><h2 id="h-sourcing">原料採購</h2>
+  <p class="body-lg">新格是臺灣第一家同時成為美國 ISRI 與歐洲 BIR 會員的廢金屬貿易商（以 SIGMA BROTHERS INC. 法人名義註冊），每年自世界各地採購超過 30 萬噸各式廢料，除供應自有熔煉廠，也經營廢料貿易。歡迎全球廢料供應商與我們聯繫。</p></div></div>
+ <div class="sourcing-group"><h3>鋁廢料</h3>{gallery(p, [f'scrap-a{n}' for n in range(1, 11)], 'scrap')}</div>
+ <div class="sourcing-group"><h3>銅廢料與重金屬</h3>{gallery(p, ['scrap-cu1', 'scrap-cu2', 'scrap-cu3', 'scrap-cu4', 'scrap-heavy'], 'scrap')}</div>
+ <div class="sourcing-group"><h3>金屬矽與純金屬</h3>{gallery(p, ['si-553', 'si-441', 'base-metals'], 'scrap')}<p class="note">純金屬採購項目：純鋁錠／次級純鋁錠、純鋅錠。</p></div>
  {table(dict(caption='金屬矽採購規格', head=['項目', '553 金屬矽', '441 金屬矽'], rows=[
         ['成分要求', 'Si ≥ 98.5%；Fe ≤ 0.5%；Al ≤ 0.5%；Ca ≤ 0.3%', 'Si ≥ 98.5%；Fe ≤ 0.4%；Al ≤ 0.4%；Ca ≤ 0.1%'],
         ['粒度要求', '10–100 mm ≥ 90%', '10–100 mm ≥ 90%'],
@@ -438,17 +458,17 @@ def products(p):
 
 def technology(p):
     steps = [
-        ('01', '原料採購', '依 ISRI 規格採購 Tense、Taint/Tabor、Zorba、Twitch 等廢鋁；進口廢料由臺灣、美國、日本辦事處購入，新格為中國最大的鋁廢料進口商之一。'),
-        ('02', '預處理與分選', '上海、重慶、日照廠設有重介質浮選設備，分選破碎後的混合金屬與細鋁；多廠增設破碎設備，實現更精確的檢驗與更快速的分選。'),
+        ('01', '原料採購', '依 ISRI 規格採購 Tense、Taint/Tabor、Tally、Twitch 等廢鋁；所有進口廢料由臺灣、美國、日本辦事處購入，內購原料則以金屬矽、電解鋁錠、純銅、工廠下腳料及國內回收廢鋁為主。'),
+        ('02', '預處理與分選', '上海廠、浙江廠設有重介質浮選設備，分選破碎後的混合金屬與細鋁；並增設破碎設備，實現更精確的檢驗與更快速的分選。'),
         ('03', '熔煉與精煉', '每套熔鋁爐配置永磁攪拌器與熱交換器，提高熔解速度與回收率，並回收煙氣熱能節省燃料。'),
         ('04', '品質檢驗', '每一爐檢驗化學成分，並同步檢驗金相、含渣量、含氣量與拉力。'),
-        ('05', '鑄錠與鋁液', '依客戶需求鑄造合金錠，或以保溫鋁湯包直送鋁液。'),
+        ('05', '鑄錠與鋁液', '依客戶需求鑄造合金錠，或以高溫鋁液直接供應。'),
         ('06', '物流出貨', '龍門吊卸櫃、自動卸料與懸吊式出貨平台，每日可處理逾 150 個貨櫃。'),
     ]
     step_html = ''.join(f'<li><span class="step-no">{n}</span><h3>{t}</h3><p>{d}</p></li>' for n, t, d in steps)
     equipment = ['日本島津／德國 Spectrolab 光譜分析儀', '萬能材料試驗機', '日本 Flux 真空試驗機', '布氏硬度計', '日本 Olympus 金相顯微鏡',
                  'METKON 雙盤拋光機', 'METKON 鑲嵌機', '5 公斤測試電爐', '鋁熔體快速測氫儀']
-    return document(p, '製程與品質', '新格鋁合金錠生產流程：原料採購、預處理分選、熔煉精煉、品質檢驗、鑄錠與鋁液交付；以及品管檢驗設備與管理體系。', f'''
+    return document(p, '製程與品質', '新格鋁合金錠生產流程：原料採購、預處理分選、熔煉精煉、品質檢驗、鑄錠與鋁液交付；以及生產現場、品管檢驗設備與管理體系。', f'''
 {page_hero(p, 'PROCESS &amp; QUALITY', '製程與品質', '從原料進廠到成品出貨，每一個階段——原料篩選、熔煉、精煉、鑄錠、包裝——都層層把關。', 'melt')}
 <section class="section">
  <div class="wrap">
@@ -456,25 +476,31 @@ def technology(p):
   <ol class="process-steps six">{step_html}</ol>
  </div>
 </section>
-<section class="section tone">
+<section class="section green">
  <div class="wrap">
-  {section_head('02', '核心技術', '為品質與節能<br>持續投資。')}
-  <div class="feature-grid">
-   <article><h3>永磁攪拌器</h3><p>於每套熔鋁爐加裝鋁液永磁攪拌器，提高精煉過程的金屬熔解速度與回收率；熔煉特殊規格鋁錠時效果尤其明顯，金相組織均勻細化。</p></article>
-   <article><h3>熱交換器</h3><p>每套熔鋁爐增設兩台熱交換器，高溫煙氣預熱助燃空氣至約 300°C，回收熱能、提高燃燒效率，並減少不完全燃燒的污染。</p></article>
-   <article><h3>集中監控室</h3><p>以自動監控設備全面控制爐溫、爐壓、燒嘴與閥門，並與收塵設備連動，提升能耗效率、降低不規則排放。</p></article>
-   <article><h3>進口原料預處理</h3><p>原料到港前實施拆包、分選、磁選、脫漆、冷卻、壓包一體化預處理，以自主設計專用裝備精準溫控脫漆，去除有機雜質並避免原料破碎。</p></article>
-   <article><h3>鋅合金生產線</h3><p>上海新格設有 5 噸鋅熔解爐生產線 2 套，以純鋅錠為原料生產符合國際標準的鋅合金錠。</p></article>
-   <article><h3>研發合作</h3><p>長期與知名學術研究單位合作再生合金專題研究，開發新工藝；廢鋁分選、再生鋁熔煉、鋁灰資源化等技術已取得多項發明專利。</p></article>
-  </div>
+  {section_head('02', '生產現場', '走進新格的<br>熔煉現場。', '從熔鋁爐、熔煉車間到龍門吊卸櫃與成品運輸，以下為新格生產現場實景。')}
+  {gallery(p, ['furnace', 'casting', 'smelter', 'zinc-line', 'gantry', 'forklift', 'ingot-stacks'])}
  </div>
 </section>
 <section class="section">
+ <div class="wrap">
+  {section_head('03', '核心技術', '為品質與節能<br>持續投資。')}
+  <div class="feature-grid">
+   <article><h3>永磁攪拌器</h3><p>於每套熔鋁爐加裝全世界首創的鋁液永磁攪拌器，提高精煉過程的金屬熔解速度與回收率；熔煉特殊規格鋁錠時效果尤其明顯，金相組織均勻細化。</p></article>
+   <article><h3>熱交換器</h3><p>每套熔鋁爐增設兩台熱交換器，高溫煙氣預熱助燃空氣至約 300°C，回收熱能、提高燃燒效率，並減少不完全燃燒的污染。</p></article>
+   <article><h3>集中監控室</h3><p>以自動監控設備全面控制爐溫、爐壓、燒嘴與閥門，並與收塵設備連動，提升能耗效率、降低不規則排放。</p></article>
+   <article><h3>高效率卸櫃裝櫃</h3><p>全機械化龍門吊卸櫃與裝載車自動卸料系統，搭配自行研發的懸吊式出貨平台，每日可處理超過 150 個貨櫃。</p></article>
+   <article><h3>鋅合金生產線</h3><p>上海新格設有 5 噸鋅熔解爐生產線 2 套，以純鋅錠為原料生產符合國際標準的鋅合金錠。</p></article>
+   <article><h3>研發合作</h3><p>長期與知名學術研究單位合作再生合金專題研究；廢鋁分選、再生鋁熔煉、新系列合金產品製備等工藝已獲 150 多項專利。</p></article>
+  </div>
+ </div>
+</section>
+<section class="section tone">
  <div class="wrap split align-start">
-  <div>{section_head('03', '品質管理', '品質第一，<br>全程管理。')}
+  <div>{section_head('04', '品質管理', '品質第一，<br>全程管理。')}
    <p class="body-lg">新格採用 IATF 16949、ISO 9001 等國際品質體系作為全廠管理系統，持續改進以滿足顧客要求。品管團隊同時為客戶提供免費售後諮詢；客戶生產中遇到品質相關困難時，我們協助解決。</p>
    <a class="text-link" href="{p.url('support')}">查看鑄造技術問答 <span aria-hidden="true">→</span></a>
-   {figure(p, 'inspect', 'spaced')}</div>
+   <div class="block-gap">{gallery(p, ['spectro', 'tensile'])}</div></div>
   <div><h3 class="h-small">品管檢驗室主要設備</h3><ul class="check-list">{''.join(f'<li>{x}</li>' for x in equipment)}</ul>
    <h3 class="h-small">每爐檢驗項目</h3><ul class="tag-list"><li>化學成分</li><li>金相組織</li><li>含渣量</li><li>含氣量</li><li>拉力</li></ul></div>
  </div>
@@ -483,8 +509,15 @@ def technology(p):
 
 
 def sustainability(p):
-    return document(p, '永續循環', '新格的永續實踐：再生鋁循環、鋁灰無害化與資源化產品、收塵與廢水循環設備，以及企業社會責任方針。', f'''
-{page_hero(p, 'SUSTAINABILITY', '永續循環', '以「資源回收、環境改善、回饋社會」為社會責任方針，持續定義綠色工業的新標準。', 'recycling')}
+    equipment = [
+        ('dust', '袋式集塵設備', '自主研發大功率袋式集塵設備：風量 110,000 m³/h、功率 200 kW、過濾面積 2,331 m²，全面控制煙塵與粉塵排放。'),
+        ('radiation', '輻射偵測儀', '引進門式輻射偵測儀，防止放射性物質混入廢金屬進廠，保障員工與公眾安全。'),
+        ('dross', '鋁灰處理設備', '以球磨機、振動篩、除鐵器等密封設備分離灰砂、鋁片與鐵屑後再利用，廢灰可作為陶瓷燒製原料。'),
+        ('water', '洗料廢水循環', '洗料廢水經機械柵格、沉澱、污泥脫水處理後回到水洗車間循環使用，避免二次污染。'),
+    ]
+    eq_html = ''.join(f'<article>{official_img(p, k, alt=t)}<div><h3>{t}</h3><p>{d}</p></div></article>' for k, t, d in equipment)
+    return document(p, '永續循環', '新格的永續實踐：再生鋁循環、鋁灰無害化與資源化產品（無機人造石、PC 磚）、收塵與廢水循環設備，以及企業社會責任方針。', f'''
+{page_hero(p, 'SUSTAINABILITY', '永續循環', '以「資源回收、環境改善、回饋社會」為社會責任方針，持續定義綠色工業的新標準，熔鑄更加美好的明天。', 'paving-plaza')}
 <section class="section">
  <div class="wrap split">
   <div>{section_head('01', '再生鋁', '再生，<br>是最好的節能。')}</div>
@@ -492,9 +525,9 @@ def sustainability(p):
    <dl class="stat-grid two"><div><dt>再生能耗</dt><dd><b>&lt;5</b><small>% 原鋁</small></dd></div><div><dt>年回收採購</dt><dd><b>30</b><small>萬噸+ 廢料</small></dd></div></dl></div>
  </div>
 </section>
-<section class="section tone">
+<section class="section green">
  <div class="wrap">
-  {section_head('02', '鋁灰資源化', '讓熔煉副產物<br>成為新材料。', '新格的鋁灰綜合利用研究起步於十多年前，與上海交通大學聯合研發；2018 年起自主研發，已具備鋁灰無害化、資源化技術。2017 年成立環保科技事業部，於重慶、包頭、濱州、鞏義成立環保科技公司，處理工藝已申請國家發明專利。')}
+  {section_head('02', '鋁灰資源化', '讓熔煉副產物<br>成為新建材。', '新格的鋁灰綜合利用研發起步於十多年前，與上海交通大學聯合研發；2018 年起自主研發，已具備鋁灰無害化、資源化技術，開發出新一代環保建材——無機人造石及 PC 磚。經無害化工藝處理後的鋁灰及收塵灰，也用於生產高強度耐火澆注料與混凝土路面磚，產品均滿足品質標準。')}
   <div class="split align-start">
    <div><h3 class="h-small">無害化工藝特點</h3><ol class="num-list"><li>處理量大</li><li>除氟效率大於 99.99%</li><li>不產生含氟廢水</li><li>無二次污染與設備腐蝕問題</li></ol></div>
    <div><h3 class="h-small">資源化產品</h3><ul class="spec-cards">
@@ -503,37 +536,35 @@ def sustainability(p):
     <li><b>耐火澆注料</b><p>以處理後的鋁灰及收塵灰生產高強度耐火材料。</p></li>
     <li><b>混凝土路面磚</b><p>產品均滿足相關品質標準。</p></li></ul></div>
   </div>
+  <div class="block-gap">{gallery(p, ['stone', 'pc-brick'], 'big')}</div>
+  <h3 class="h-small block-gap">PC 磚應用場景</h3>
+  {gallery(p, ['paving-plaza', 'paving-walk', 'paving-park', 'paving-estate'], 'wide')}
+  <h3 class="h-small block-gap">人造石門市與展廳</h3>
+  {gallery(p, ['store', 'showroom'], 'portrait')}
  </div>
 </section>
 <section class="section">
  <div class="wrap">
   {section_head('03', '環保設備', '乾淨的工廠，<br>從設備開始。')}
-  <div class="feature-grid">
-   <article><h3>袋式集塵設備</h3><p>自主研發大功率袋式集塵設備：風量 110,000 m³/h、功率 200 kW、過濾面積 2,331 m²，全面控制煙塵與粉塵排放。</p></article>
-   <article><h3>輻射偵測儀</h3><p>引進門式輻射偵測儀，防止放射性物質混入廢金屬進廠，保障員工與公眾安全。</p></article>
-   <article><h3>鋁灰處理設備</h3><p>以球磨機、振動篩、除鐵器等密封設備分離灰砂、鋁片與鐵屑後再利用，廢灰可作為陶瓷燒製原料。</p></article>
-   <article><h3>洗料廢水循環</h3><p>洗料廢水經機械柵格、沉澱、污泥脫水處理後回到水洗車間循環使用，避免二次污染。</p></article>
-  </div>
+  <div class="feature-grid photos">{eq_html}</div>
  </div>
 </section>
-<section class="section photo-band">
- {backdrop(p, 'inspect')}
+<section class="section tone">
  <div class="wrap split align-start">
   <div>{section_head('04', '企業社會責任', '以人為本，<br>回饋社會。')}</div>
   <div class="prose">
    <p>新格的社會責任策略涵蓋責任管理、員工、環境、產品與社會五大模組。</p>
    <ul class="check-list">
     <li>遵守所有適用法律法規、行業標準、國際勞工組織與聯合國公約</li>
-    <li>尊重員工自由結社與集體談判權，杜絕任何形式的歧視</li>
+    <li>尊重員工自由加入工會與集體談判的權利，杜絕任何形式的歧視</li>
     <li>報酬不低於法定最低工資，遵守工時規定，提供健康安全的工作環境</li>
     <li>杜絕童工與強迫勞動，堅持平等雇用、同工同酬，保護女性員工權益</li>
-    <li>加強環境評估、檢測與應急管理，提高可再生原料利用、節能減耗</li>
-    <li>成立員工志工組織，推動公益捐贈；設置員工申訴管道並定期檢查</li>
+    <li>加強環境評估、檢測與應急管理，提高可再生原料利用、節能減耗，創建綠色家園</li>
    </ul>
   </div>
  </div>
 </section>
-{cta_band(p, '一起推動循環經濟', '歡迎原料供應商、園區夥伴與研究單位與我們交流合作。', '與我們聯繫')}''')
+{cta_band(p, '一起推動循環經濟', '歡迎原料供應商、建材通路與研究單位與我們交流合作。', '與我們聯繫')}''')
 
 
 def qa_items(prefix, items):
@@ -592,13 +623,13 @@ def locations(p):
         if l['fax']:
             contact += f'<div><dt>傳真</dt><dd>{e(l["fax"])}</dd></div>'
         address = (f'<div><dt>地址</dt><dd>{e(l["address"])}</dd></div>' if l['address']
-                   else f'<div><dt>聯絡</dt><dd>請洽集團總部 <a href="tel:{HQ_PHONE.replace("-", "")}">{HQ_PHONE}</a></dd></div>')
+                   else f'<div><dt>聯絡</dt><dd>請洽總部 <a href="tel:{HQ_PHONE.replace("-", "")}">{HQ_PHONE}</a></dd></div>')
         kind = '生產基地' if l['kind'] == 'base' else '業務／貿易據點'
         return (f'<li class="location" id="{l["id"]}" data-kind="{l["kind"]}"><p class="loc-kind">{kind}</p><h3>{e(l["city"])}</h3>'
                 f'<p class="loc-name">{e(l["name"])}</p><p class="loc-role">{e(l["role"])}</p><dl>{address}{contact}</dl></li>')
     bases = [l for l in LOCATIONS if l['kind'] == 'base']
     offices = [l for l in LOCATIONS if l['kind'] == 'office']
-    return document(p, '全球據點', '新格集團全球據點：高雄總部與浙江兩大生產基地，以及漳州、東莞、美國、日本業務據點的地址與電話。', f'''
+    return document(p, '全球據點', '新格控股全球據點：高雄總部與高雄、浙江兩大生產基地，以及漳州、東莞、美國、日本業務據點的地址與電話。', f'''
 {page_hero(p, 'GLOBAL NETWORK', '全球據點', '兩大生產基地就近供應鋁合金錠與鋁液，業務與貿易據點橫跨臺灣、中國大陸、美國與日本。', 'hall')}
 <section class="section">
  <div class="wrap">
@@ -620,7 +651,7 @@ def locations(p):
 def contact(p):
     topics = [('quote', '產品詢價'), ('molten', '鋁液直供合作'), ('supply', '原料供應'), ('support', '技術支援'), ('other', '其他')]
     topic_html = ''.join(f'<option value="{k}">{t}</option>' for k, t in topics)
-    return document(p, '聯絡我們', f'聯絡新格集團：產品詢價、鋁液直供合作、原料供應與技術支援。電子郵件 {EMAIL}，總部電話 {HQ_PHONE}。', f'''
+    return document(p, '聯絡我們', f'聯絡新格控股：產品詢價、鋁液直供合作、原料供應與技術支援。電子郵件 {EMAIL}，總部電話 {HQ_PHONE}。', f'''
 {page_hero(p, 'CONTACT', '聯絡我們', '產品詢價、鋁液直供合作、原料供應或技術問題，請留下需求，業務與品管團隊將儘快回覆。', 'inspect')}
 <section class="section">
  <div class="wrap contact-layout">
@@ -638,7 +669,7 @@ def contact(p):
     <label class="field wide"><span>需求說明 <abbr title="必填">*</abbr></span><textarea name="message" rows="6" required maxlength="2000"></textarea></label>
    </div>
    <p class="error-summary" role="alert" data-form-error hidden></p>
-   <button class="btn btn-molten btn-lg" type="submit">以電子郵件送出 <span aria-hidden="true">→</span></button>
+   <button class="btn btn-primary btn-lg" type="submit">以電子郵件送出 <span aria-hidden="true">→</span></button>
    <p class="form-note">送出後將開啟您的電子郵件程式，內容會預先填入，確認後寄出即可。表單資料不會儲存在本網站。</p>
    <div class="mail-fallback" data-mail-fallback hidden>
     <p>沒有開啟郵件程式嗎？請複製以下內容，寄至 <a href="mailto:{EMAIL}">{EMAIL}</a>。</p>
@@ -647,7 +678,7 @@ def contact(p):
    </div>
   </form>
   <div class="contact-side">
-   <div class="contact-card dark"><h2>集團總部</h2><p>新格發企業股份有限公司</p>
+   <div class="contact-card feature"><h2>總部</h2><p>新格發企業股份有限公司</p>
     <dl><div><dt>電子郵件</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd></div>
      <div><dt>電話</dt><dd><a href="tel:{HQ_PHONE.replace('-', '')}">{HQ_PHONE}</a></dd></div>
      <div><dt>傳真</dt><dd>+886-7-803-2211</dd></div>
@@ -662,20 +693,30 @@ def contact(p):
 def credits(p):
     def lic_html(lic, url):
         return f'<a href="{url}">{e(lic)}</a>' if url else e(lic)
-    items = ''.join(f'''<li class="credit">
-  {img(p, key, alt=title + '，產業示意照片縮圖', sizes='(max-width: 640px) 92vw, 320px')}
-  <div><h2>{e(title)}</h2>
-   <dl><div><dt>作者</dt><dd>{e(author)}</dd></div><div><dt>授權</dt><dd>{lic_html(lic, lic_url)}</dd></div>
-    <div><dt>處理</dt><dd>裁切為 4:3 與 16:9、統一色調與亮度、縮放並轉為 WebP</dd></div></dl>
-   <a class="text-link" href="{src}">檢視原始圖片與授權紀錄 <span aria-hidden="true">→</span></a></div></li>'''
-                    for key, (title, author, lic, lic_url, src) in
-                    ((k, (v['title'], v['author'], v['license'], v['license_url'], v['source'])) for k, v in PHOTOS.items()))
-    return document(p, '圖片來源', '本站使用之授權圖庫照片的作者、授權條款與原始出處。', f'''
-{page_hero(p, 'IMAGE CREDITS', '圖片來源', '本站選用的圖庫照片僅作產業與材料示意，不代表新格的產品、員工、設備或廠區，也不表示照片作者或原企業對本站的背書。', 'coils')}
+    stock = ''.join(f'''<li class="credit">
+  {img(p, key, alt=v['title'] + '，產業示意照片縮圖', sizes='(max-width: 640px) 92vw, 280px')}
+  <div><h3>{e(v['title'])}</h3>
+   <dl><div><dt>作者</dt><dd>{e(v['author'])}</dd></div><div><dt>授權</dt><dd>{lic_html(v['license'], v['license_url'])}</dd></div>
+    <div><dt>處理</dt><dd>裁切為 4:3、統一色調與亮度、縮放並轉為 WebP</dd></div></dl>
+   <a class="text-link" href="{v['source']}">檢視原始圖片與授權紀錄 <span aria-hidden="true">→</span></a></div></li>'''
+                    for key, v in PHOTOS.items())
+    pages = {}
+    for key, v in OFFICIAL.items():
+        pages.setdefault(v['page'], []).append(key)
+    official = ''.join(f'''<li><h3 class="h-small"><a href="{OFFICIAL_URL}{pg}">{e(OFFICIAL_URL + pg)}</a></h3>{gallery(p, keys)}</li>'''
+                       for pg, keys in pages.items())
+    return document(p, '圖片來源', '本站使用的新格公司照片與授權圖庫照片之來源、作者與授權條款。', f'''
+{page_hero(p, 'IMAGE CREDITS', '圖片來源', '本站的廠區、設備、原料與環保產品照片由新格提供，取自新格控股官網；部分產業照片為授權圖庫，僅作示意。')}
 <section class="section">
  <div class="wrap">
-  {section_head('01', '授權照片', '照片與授權條款', '以下照片皆取自 Wikimedia Commons，依各自授權條款使用（CC0、公眾領域或 CC BY）。CC BY 授權的照片於此標示作者、授權與所做的修改。')}
-  <ul class="credit-list">{items}</ul>
+  {section_head('01', '新格公司照片', '取自新格控股官網', '以下照片取自 www.sigma-hldg.com，依頁面分組。處理方式：去除原網頁的相框與陰影、必要時裁切局部，並轉為 WebP；原圖解析度較小，未做放大。')}
+  <ul class="credit-list">{official}</ul>
+ </div>
+</section>
+<section class="section tone">
+ <div class="wrap">
+  {section_head('02', '授權圖庫照片', '產業示意照片', '以下照片取自 Wikimedia Commons，依各自授權條款使用（CC0、公眾領域或 CC BY），僅作產業與材料示意，不代表新格的產品、員工、設備或廠區，也不表示照片作者或原企業對本站的背書。')}
+  <ul class="credit-list">{stock}</ul>
   <p class="note">圖示與字型：圖示由本站自行繪製；字型 Noto Sans TC 與 Barlow Condensed 採 SIL Open Font License。</p>
  </div>
 </section>''')
@@ -688,13 +729,13 @@ BODIES = {'zh-Hant': dict(home=home, about=about, products=products, technology=
 def placeholder(p):
     ui = LANGS[p.lang]['ui']
     return document(p, ui['stub_title'] if p.key == 'home' else f'{ui[p.key]}', ui['stub_body'], f'''
-<section class="page-hero photo-hero stub">
- {backdrop(p, 'melt', eager=True)}
+<section class="page-hero stub">
  <div class="wrap">
   <div class="page-hero-copy"><p class="eyebrow">{e(LANGS[p.lang]['name'])}</p><h1>{e(ui[p.key])}</h1>
    <p class="lead">{e(ui['stub_title'])}</p><p>{e(ui['stub_body'])}</p>
-   <div class="actions"><a class="btn btn-molten btn-lg" href="{p.url(p.key, 'zh-Hant')}" hreflang="zh-Hant">{e(ui['stub_cta'])} <span aria-hidden="true">→</span></a>
+   <div class="actions"><a class="btn btn-primary btn-lg" href="{p.url(p.key, 'zh-Hant')}" hreflang="zh-Hant">{e(ui['stub_cta'])} <span aria-hidden="true">→</span></a>
     <a class="btn btn-ghost btn-lg" href="mailto:{EMAIL}">{EMAIL}</a></div></div>
+  {mosaic(p, ['paving-plaza', 'campus-road', 'campus-river'])}
  </div>
 </section>''', index=False)
 
@@ -703,18 +744,18 @@ def not_found():
     p = Page('zh-Hant', 'home')
     p.out = '404.html'
     p.root = '/sigma-hldg/'  # 404 is served at arbitrary depth; GitHub Pages project path
-    body = f'''<section class="page-hero photo-hero stub">{backdrop(p, 'ingots', eager=True)}<div class="wrap"><div class="page-hero-copy">
+    body = f'''<section class="page-hero stub"><div class="wrap"><div class="page-hero-copy">
 <p class="eyebrow">404 · PAGE NOT FOUND</p><h1>找不到這個頁面</h1>
 <p class="lead">頁面可能已搬移。舊網站的網址已不再使用，請從以下入口繼續瀏覽。</p>
-<div class="actions"><a class="btn btn-molten btn-lg" href="{p.root}">回到首頁</a><a class="btn btn-ghost btn-lg" href="{p.root}products/">產品中心</a><a class="btn btn-ghost btn-lg" href="{p.root}contact/">聯絡我們</a></div>
-</div></div></section>'''
+<div class="actions"><a class="btn btn-primary btn-lg" href="{p.root}">回到首頁</a><a class="btn btn-ghost btn-lg" href="{p.root}products/">產品中心</a><a class="btn btn-ghost btn-lg" href="{p.root}contact/">聯絡我們</a></div>
+</div>{hero_art(p, 'paving-plaza', 'small')}</div></section>'''
     return document(p, '找不到頁面', '找不到頁面', body, index=False)
 
 
 def write(rel, text):
     path = ROOT / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_text(text, encoding='utf-8', newline='\n')
     GENERATED.append(rel)
 
 
@@ -732,7 +773,7 @@ def main():
     urls += ''.join(f'<url><loc>{BASE_URL + r}</loc></url>' for _, r in EXTRA_ROUTES)
     write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n')
-    (ROOT / 'tools' / 'generated.json').write_text(json.dumps(sorted(GENERATED), indent=1) + '\n')
+    (ROOT / 'tools' / 'generated.json').write_text(json.dumps(sorted(GENERATED), indent=1) + '\n', encoding='utf-8')
     print(f'Built {len(GENERATED)} files (version {VERSION}).')
 
 

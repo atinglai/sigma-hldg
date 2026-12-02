@@ -106,7 +106,7 @@ async (page) => {
   form.addEventListener('submit', () => setTimeout(() => res(document.querySelector('[data-mail-body]').value), 0));
   form.requestSubmit();
  }));
- if (!nav.includes('收件人：info@sigmasha.com') || !nav.includes('原料供應') || !nav.includes('ADC 12')) fail('mail body ' + nav);
+ if (!nav.includes('收件人：info@sigmakao.com') || !nav.includes('原料供應') || !nav.includes('ADC 12')) fail('mail body ' + nav);
  if (!await page.locator('[data-mail-fallback]').isVisible()) fail('fallback visible');
  log.push('contact form');
 

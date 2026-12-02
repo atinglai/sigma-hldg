@@ -2,8 +2,8 @@
 // Sources: 1920px+ originals downloaded from Wikimedia Commons (URLs in photos.json).
 // Run: NODE_PATH=/tmp/fontwork/node_modules node tools/photo_grade.mjs /path/to/originals
 // Output per key, all with one shared grade:
-//   assets/photos/<key>-card-{640,1200}.webp   4:3  (cards, inline figures)
-//   assets/photos/<key>-wide-{960,1920}.webp   16:9 (page banners, full-bleed sections)
+//   assets/photos/<key>-card-{640,1200}.webp   4:3  (cards, inline figures, framed page-hero photos)
+// Company photos from the official site are handled separately by tools/official_photos.py.
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ delete photos._note;
 const TARGET = 112;   // common mean luminance (0-255)
 const SAT = 0.82;     // shared desaturation keeps molten orange but calms mixed colour casts
 const CAST = [[0.97, 0.02, 0.01], [0.01, 0.98, 0.01], [0.0, 0.02, 1.0]];  // slight cool aluminium cast
-const VARIANTS = { card: [4, 3, [640, 1200]], wide: [16, 9, [960, 1920]] };
+const VARIANTS = { card: [4, 3, [640, 1200]] };
 
 for (const f of readdirSync(out)) if (f.endsWith('.webp')) unlinkSync(path.join(out, f));
 

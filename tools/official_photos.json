@@ -1,0 +1,483 @@
+{
+ "_note": "新格官網（www.sigma-hldg.com）公司照片。原圖在 tools/official_src/；box = 裁切範圍 [左, 上, 右, 下]，trim = 自動去除白色相框與陰影。size 由 tools/official_photos.py 寫入。",
+ "campus-office": {
+  "file": "e1.jpg",
+  "trim": true,
+  "title": "廠區辦公大樓與庭園",
+  "page": "cht/environmental/factory.aspx",
+  "size": [
+   148,
+   102
+  ]
+ },
+ "campus-garden": {
+  "file": "e2.jpg",
+  "trim": true,
+  "title": "廠區綠化景觀",
+  "page": "cht/environmental/factory.aspx",
+  "size": [
+   148,
+   98
+  ]
+ },
+ "campus-river": {
+  "file": "e4.jpg",
+  "trim": true,
+  "title": "護廠河與岸邊綠蔭",
+  "page": "cht/environmental/factory.aspx",
+  "size": [
+   170,
+   113
+  ]
+ },
+ "campus-road": {
+  "file": "e10.jpg",
+  "trim": true,
+  "title": "廠區道路與綠帶",
+  "page": "cht/environmental/factory.aspx",
+  "size": [
+   149,
+   111
+  ]
+ },
+ "lobby": {
+  "file": "about_photo.jpg",
+  "trim": true,
+  "title": "辦公大樓接待大廳",
+  "page": "cht/intro/intro.aspx",
+  "size": [
+   145,
+   127
+  ]
+ },
+ "radiation": {
+  "file": "e6.jpg",
+  "trim": true,
+  "title": "門式輻射偵測儀",
+  "page": "cht/environmental/equipment.aspx",
+  "size": [
+   148,
+   100
+  ]
+ },
+ "dust": {
+  "file": "e7.jpg",
+  "trim": true,
+  "title": "袋式集塵設備",
+  "page": "cht/environmental/equipment.aspx",
+  "size": [
+   148,
+   148
+  ]
+ },
+ "dross": {
+  "file": "e8.jpg",
+  "trim": true,
+  "title": "鋁灰處理車間",
+  "page": "cht/environmental/equipment.aspx",
+  "size": [
+   148,
+   148
+  ]
+ },
+ "water": {
+  "file": "e9.jpg",
+  "trim": true,
+  "title": "洗料廢水處理設備",
+  "page": "cht/environmental/equipment.aspx",
+  "size": [
+   151,
+   98
+  ]
+ },
+ "casting": {
+  "file": "i3.jpg",
+  "trim": true,
+  "title": "熔煉與澆鑄作業",
+  "page": "cht/product/info.aspx",
+  "size": [
+   148,
+   98
+  ]
+ },
+ "furnace": {
+  "file": "i4.jpg",
+  "trim": true,
+  "title": "熔鋁爐",
+  "page": "cht/product/info.aspx",
+  "size": [
+   134,
+   134
+  ]
+ },
+ "forklift": {
+  "file": "i5.jpg",
+  "trim": true,
+  "title": "鋁合金錠成品運輸",
+  "page": "cht/product/info2.aspx",
+  "size": [
+   148,
+   93
+  ]
+ },
+ "gantry": {
+  "file": "i6.jpg",
+  "trim": true,
+  "title": "龍門吊卸櫃系統",
+  "page": "cht/product/info2.aspx",
+  "size": [
+   131,
+   131
+  ]
+ },
+ "smelter": {
+  "file": "i7.jpg",
+  "trim": true,
+  "title": "熔煉車間",
+  "page": "cht/product/info2.aspx",
+  "size": [
+   149,
+   102
+  ]
+ },
+ "zinc-line": {
+  "file": "i8.jpg",
+  "trim": true,
+  "title": "鋅合金錠生產",
+  "page": "cht/product/info2.aspx",
+  "size": [
+   198,
+   108
+  ]
+ },
+ "tensile": {
+  "file": "q1.jpg",
+  "trim": true,
+  "title": "萬能材料試驗機",
+  "page": "cht/product/quality.aspx",
+  "size": [
+   137,
+   125
+  ]
+ },
+ "spectro": {
+  "file": "q2.jpg",
+  "trim": true,
+  "title": "光譜分析儀",
+  "page": "cht/product/quality.aspx",
+  "size": [
+   138,
+   130
+  ]
+ },
+ "ingot-stacks": {
+  "file": "s1.jpg",
+  "trim": true,
+  "title": "鋁合金錠成品",
+  "page": "cht/spec/spec.aspx",
+  "size": [
+   148,
+   103
+  ]
+ },
+ "scrap-a1": {
+  "file": "a1.jpg",
+  "trim": true,
+  "title": "生雜鋁料",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a2": {
+  "file": "a2.jpg",
+  "trim": true,
+  "title": "打包軟鋁料",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a3": {
+  "file": "a3.jpg",
+  "trim": true,
+  "title": "混合鋁切片",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a4": {
+  "file": "a4.jpg",
+  "trim": true,
+  "title": "浮水鋁切片",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a5": {
+  "file": "a5.jpg",
+  "trim": true,
+  "title": "厚鋁板",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a6": {
+  "file": "a6.jpg",
+  "trim": true,
+  "title": "鋁質印刷版廢料",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a7": {
+  "file": "a7.jpg",
+  "trim": true,
+  "title": "散熱水箱廢料",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a8": {
+  "file": "a8.jpg",
+  "trim": true,
+  "title": "鋁線",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a9": {
+  "file": "a9.jpg",
+  "trim": true,
+  "title": "壓包易拉罐",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-a10": {
+  "file": "a10.jpg",
+  "trim": true,
+  "title": "鋸屑",
+  "page": "cht/materials/aluminum.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-cu1": {
+  "file": "Copper1.jpg",
+  "trim": true,
+  "title": "黃銅廢料",
+  "page": "cht/materials/Copper.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-cu2": {
+  "file": "Copper2.jpg",
+  "trim": true,
+  "title": "1 號紫銅",
+  "page": "cht/materials/Copper.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-cu3": {
+  "file": "Copper3.jpg",
+  "trim": true,
+  "title": "2 號紫銅",
+  "page": "cht/materials/Copper.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-cu4": {
+  "file": "Copper4.jpg",
+  "trim": true,
+  "title": "黃銅雜錠",
+  "page": "cht/materials/Copper.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "scrap-heavy": {
+  "file": "Heavy1.jpg",
+  "trim": true,
+  "title": "重金屬混合切片",
+  "page": "cht/materials/Copper.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "si-553": {
+  "file": "553.jpg",
+  "trim": true,
+  "title": "553 金屬矽",
+  "page": "cht/materials/BMetal.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "si-441": {
+  "file": "441.jpg",
+  "trim": true,
+  "title": "441 金屬矽",
+  "page": "cht/materials/BMetal.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "base-metals": {
+  "file": "BaseMetals.jpg",
+  "trim": true,
+  "title": "純鋁錠",
+  "page": "cht/materials/BMetal.aspx",
+  "size": [
+   248,
+   146
+  ]
+ },
+ "paving-plaza": {
+  "file": "uses1.jpg",
+  "box": [
+   462,
+   44,
+   836,
+   330
+  ],
+  "title": "PC 磚應用：廣場鋪面",
+  "page": "cht/environmental/eco.aspx",
+  "size": [
+   374,
+   286
+  ]
+ },
+ "paving-walk": {
+  "file": "uses1.jpg",
+  "box": [
+   64,
+   44,
+   440,
+   330
+  ],
+  "title": "PC 磚應用：人行道",
+  "page": "cht/environmental/eco.aspx",
+  "size": [
+   376,
+   286
+  ]
+ },
+ "paving-park": {
+  "file": "uses1.jpg",
+  "box": [
+   64,
+   662,
+   440,
+   968
+  ],
+  "title": "PC 磚應用：公園步道",
+  "page": "cht/environmental/eco.aspx",
+  "size": [
+   376,
+   306
+  ]
+ },
+ "paving-estate": {
+  "file": "uses1.jpg",
+  "box": [
+   462,
+   662,
+   836,
+   968
+  ],
+  "title": "PC 磚應用：社區道路",
+  "page": "cht/environmental/eco.aspx",
+  "size": [
+   374,
+   306
+  ]
+ },
+ "stone": {
+  "file": "stone1.jpg",
+  "box": [
+   36,
+   82,
+   872,
+   660
+  ],
+  "title": "無機人造石樣品",
+  "page": "cht/environmental/eco.aspx",
+  "size": [
+   836,
+   578
+  ]
+ },
+ "pc-brick": {
+  "file": "PC1.jpg",
+  "box": [
+   36,
+   82,
+   872,
+   660
+  ],
+  "title": "PC 磚樣品",
+  "page": "cht/environmental/eco.aspx",
+  "size": [
+   836,
+   578
+  ]
+ },
+ "store": {
+  "file": "showroom1.jpg",
+  "box": [
+   24,
+   30,
+   512,
+   662
+  ],
+  "title": "新格人造石門市",
+  "page": "cht/environmental/eco.aspx",
+  "size": [
+   488,
+   632
+  ]
+ },
+ "showroom": {
+  "file": "showroom1.jpg",
+  "box": [
+   384,
+   448,
+   876,
+   1082
+  ],
+  "title": "人造石展廳",
+  "page": "cht/environmental/eco.aspx",
+  "size": [
+   492,
+   634
+  ]
+ }
+}
