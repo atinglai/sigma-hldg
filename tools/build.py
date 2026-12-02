@@ -258,7 +258,7 @@ def home(p):
    <ul class="place-list">{''.join(f'<li>{e(l["city"])}</li>' for l in LOCATIONS if l['kind'] == 'base')}</ul>
    <a class="btn btn-ghost" href="{p.url('locations')}">查看據點與聯絡方式 <span aria-hidden="true">→</span></a>
   </div>
-  <div class="network-numbers"><p>LOCAL SUPPLY · GLOBAL REACH</p><strong>9</strong><p>生產基地 · 跨區協作</p><a class="text-link" href="{p.url('locations')}">臺灣・中國大陸・美國・日本 →</a></div>
+  <div class="network-numbers"><p>LOCAL SUPPLY · GLOBAL REACH</p><strong>2</strong><p>生產基地 · 跨區協作</p><a class="text-link" href="{p.url('locations')}">臺灣・中國大陸・美國・日本 →</a></div>
  </div>
 </section>
 
