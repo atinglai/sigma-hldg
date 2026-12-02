@@ -10,13 +10,13 @@ import json
 import re
 
 from i18n import LANGS, ROUTES, NAV
-from site_data import EMAIL, HQ_PHONE, ADC, ADC_ELEMENTS, ZINC, ZINC_ELEMENTS, LOCATIONS, HISTORY
+from site_data import EMAIL, HQ_PHONE, ADC, ADC_ELEMENTS, ZINC, ZINC_ELEMENTS, LOCATIONS, HISTORY, ORG
 import faq
 from photos import PHOTOS, OFFICIAL, OFFICIAL_URL, img, figure, hero_art, official_img, official_figure, gallery, mosaic
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE_URL = 'https://atinglai.github.io/sigma-hldg/'   # change when the official domain goes live
-VERSION = '20261202-2'
+VERSION = '20261203-1'
 GENERATED = []
 TRANSLATED = {'zh-Hant'}  # languages with full page bodies; others get localized placeholders
 
@@ -286,11 +286,20 @@ def home(p):
 {cta_band(p, '需要報價或規格確認？', '告訴我們合金牌號、供應形式與月需求量，業務團隊將與您聯繫。', '聯絡業務團隊')}''')
 
 
+def org_chart():
+    units = ''.join(
+        f'<li class="org-unit"><h3>{e(unit)}</h3><ul class="org-entities">'
+        + ''.join(f'<li>{e(name)}<span>{e(place)}</span></li>' for name, place in entities)
+        + '</ul></li>' for unit, entities in ORG)
+    return (f'<div class="org" role="group" aria-label="新格控股組織架構"><p class="org-root"><span>新格控股</span></p>'
+            f'<ul class="org-units">{units}</ul></div>')
+
+
 def about(p):
     timeline = ''.join(
         f'<li><h3>{y}</h3><ul>' + ''.join(f'<li><span>{e(m)}</span>{e(t)}</li>' for m, t in events) + '</ul></li>'
         for y, events in HISTORY)
-    return document(p, '關於新格', '新格控股 1978 年創立於臺灣，深耕再生鋁合金、鋅合金製造與廢金屬貿易四十餘載。認識新格的理念、規模、品牌、廠區環境與沿革。', f'''
+    return document(p, '關於新格', '新格控股 1978 年創立於臺灣，深耕再生鋁合金、鋅合金製造與廢金屬貿易四十餘載。認識新格的組織架構、理念、規模、品牌、廠區環境與沿革。', f'''
 {page_hero(p, 'ABOUT SIGMA', '全球再生鋁<br>產業革新者', '新格控股 1978 年創立於臺灣，歷經 48 年發展，構建橫跨三大洲的產業版圖，以 RECYCLING FOR A BETTER TOMORROW 為經營理念。', mosaic(p, ['campus-office', 'campus-river', 'campus-road', 'lobby'], 'four'))}
 <section class="section">
  <div class="wrap split">
@@ -309,9 +318,17 @@ def about(p):
  </dl></div>
 </section>
 
-<section class="section tone">
+<section class="section tone" id="organization">
+ <div class="wrap">
+  {section_head('02', '組織架構', '五大機能，<br>分工協作。', '新格控股下設財務行政、國際貿易、熔煉、金屬貿易與物流五大機能，由臺灣、中國大陸、美國與日本的法人實體分別營運。')}
+  {org_chart()}
+  <p class="legal">本網站為新格控股（Sigma Enterprise）官方網站。本體系各法人實體在財務、法務及營運管理上均獨立運作，與對外使用類似名稱或網域之第三方企業無任何法人從屬、合資或連帶保證關係。</p>
+ </div>
+</section>
+
+<section class="section">
  <div class="wrap split">
-  <div>{section_head('02', '經營理念', '誠信、節約、<br>環保、永續。')}
+  <div>{section_head('03', '經營理念', '誠信、節約、<br>環保、永續。')}
    <blockquote class="quote"><p>世上本沒有垃圾，<br>只有放錯了位置的資源。</p></blockquote></div>
   <div class="prose">
    <p>鋁具有優越的再生性能，可以多次循環利用而不影響使用性能。鋁的再生能耗不到原鋁生產的 5%，工藝流程短，有害氣體與粉塵排放少。無論從資源、環境、市場或社會與經濟效益來看，鋁的再生利用都是利在當代、功在千秋的事業。</p>
@@ -321,9 +338,9 @@ def about(p):
  </div>
 </section>
 
-<section class="section">
+<section class="section tone">
  <div class="wrap">
-  {section_head('03', '規模與品牌', '穩定供應的<br>產能基礎。')}
+  {section_head('04', '規模與品牌', '穩定供應的<br>產能基礎。')}
   <div class="split align-start">
    <dl class="facts-card">
     <div><dt>年產能</dt><dd>25 萬噸，打造再生鋁「智」造體系</dd></div>
@@ -343,7 +360,7 @@ def about(p):
 <section class="section green" id="campus">
  <div class="wrap">
   <div class="split align-start">
-   {section_head('04', '廠區環境', '工廠，<br>也是一座花園。')}
+   {section_head('05', '廠區環境', '工廠，<br>也是一座花園。')}
    <div class="prose"><p>新格的工廠環境整潔、全廠區綠化，辦公大樓配有高速光纖網路與可容納 200 人的國際會議廳。員工生活一切以人性化為基礎：公司提供宿舍，並在廠區內設置生活中心與娛樂中心。</p>
     <p>廠區設有足球場、籃球場、戶外烤肉區與湖邊咖啡亭，沿著三公里長的護廠河還有划船釣魚區，讓員工在安全、美麗、舒適的環境中工作與生活。</p></div>
   </div>
@@ -353,9 +370,8 @@ def about(p):
 
 <section class="section">
  <div class="wrap">
-  {section_head('05', '發展沿革', '四十多年，<br>一路熔鑄向前。')}
+  {section_head('06', '發展沿革', '四十多年，<br>一路熔鑄向前。')}
   <ol class="timeline">{timeline}</ol>
-  <p class="legal">本網站為新格控股（Sigma Enterprise）官方網站。本體系各法人實體在財務、法務及營運管理上均獨立運作，與對外使用類似名稱或網域之第三方企業無任何法人從屬、合資或連帶保證關係。</p>
  </div>
 </section>
 {cta_band(p, '與新格建立長期合作', '無論是合金採購、鋁液直供或原料供應，歡迎與我們聯繫。', '聯絡我們')}''')
